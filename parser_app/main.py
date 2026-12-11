@@ -11,8 +11,6 @@ import csv
 import html
 import io
 import json
-import pathlib
-import tempfile
 import threading
 from contextlib import asynccontextmanager
 from importlib.metadata import PackageNotFoundError, version as _pkg_version
@@ -518,8 +516,9 @@ def _get_vocab_pipe():
     Deferred out of startup so the common demos never carry the ~300 MB lexicon
     data on this 1.9 GB box — only a visitor who actually builds a vocab list
     pays for it, and only once (double-checked lock; the ~5-10s build runs once).
-    Artifacts are cached to tmp, so a restart rebuilds the in-RAM structures but
-    reuses the on-disk JSON.
+    Zero-config (latincy-lexicon >= 0.14): the component builds from the package's
+    bundled data and caches the JSON under ~/.cache/latincy-lexicon, keyed by
+    package version + data hash, so an upgrade never reuses stale artifacts.
     """
     global _ww, _vocab_config
     if _ww is not None:
@@ -527,18 +526,8 @@ def _get_vocab_pipe():
     with _ww_lock:
         if _ww is not None:
             return _ww
-        from latincy_lexicon.build import build as build_lexicon
-        lex_dir = pathlib.Path(tempfile.gettempdir()) / "latincy-demos-lexicon"
-        lex_dir.mkdir(parents=True, exist_ok=True)
-        lex_path, ana_path = lex_dir / "lexicon.json", lex_dir / "analyzer.json"
-        if not (lex_path.exists() and ana_path.exists()):
-            build_lexicon(output_dir=lex_dir)
         blank = spacy.blank("la")
-        blank.add_pipe(
-            "whitakers_words",
-            config={"lexicon_path": str(lex_path), "analyzer_path": str(ana_path)},
-            last=True,
-        )
+        blank.add_pipe("whitakers_words", last=True)
         _vocab_config = PipelineConfig(spacy_model=MODEL)
         _ww = blank
     return _ww

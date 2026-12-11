@@ -1,12 +1,39 @@
-# Reuse the exact pinned model/spaCy stack from the dashboard, plus a tiny web
-# layer. Plain FastAPI + uvicorn (the pattern already used by the droplet's
-# other services) — no Streamlit runtime, which is where the SIGSEGV lived.
--r ../requirements.txt
+# Full pinned stack for the FastAPI app (the droplet's only deployment).
+# Self-contained: the root requirements.txt now serves only the retired Streamlit
+# notice page (since 7c86bc5), so the model/spaCy/lexicon pins live here.
+# Plain FastAPI + uvicorn, no Streamlit runtime (that's where the SIGSEGV lived).
+
+# LatinCy model, lg only (v3.9.6); one shared instance across all demos.
+la-core-web-lg @ https://huggingface.co/latincy/la_core_web_lg/resolve/main/la_core_web_lg-3.9.6-py3-none-any.whl
+
+# Pinned spaCy + native stack (known-good). Unpinned cloud builds drifted to
+# newer wheels and segfaulted; bump these deliberately and together.
+spacy==3.8.11
+thinc==8.3.11
+blis==1.3.3
+numpy==2.4.4
+srsly==2.5.3
+catalogue==2.0.10
+wasabi==1.1.3
+preshed==3.0.13
+cymem==2.0.13
+murmurhash==1.0.15
+spacy-legacy==3.0.12
+spacy-loggers==1.0.5
+
+# LatinCy pipeline components.
+latincy-preprocess==0.3.2
+la-latincy-lookups==1.0.0
+# 0.11.1 -> 0.14.0: homograph glosses (caelo "heaven, sky" not "chisel"; iam
+# "now" not "go"), u/v-spelled stems, compound pronouns, bundled data with a
+# version-keyed cache (main._get_vocab_pipe uses the zero-config component).
+latincy-lexicon==0.14.0
+# Vocab-list demo (/vocab and the workshop citation/gloss/assemble tabs).
+# 0.3.2 -> 0.5.0: gloss-less entries dropped from exports, latus/contemplor lemma
+# overrides, glossed PROPN kept.
+latincy-vocab==0.5.0
+
+# Web layer.
 fastapi>=0.110
 uvicorn[standard]>=0.27
 python-multipart>=0.0.9
-
-# Vocab-list demo (/vocab). Kept out of the parent requirements.txt since it's
-# specific to this FastAPI app, not the shared base layer. Pinned exactly; the
-# doc-level build_vocab_list API this demo uses has been on PyPI since 0.3.2.
-latincy-vocab==0.5.0
