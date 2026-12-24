@@ -1,0 +1,26 @@
+# Data inventory (machine-readable): what this repo produces and what each output is built from.
+# ref: a LatinCy catalog resource id, or "<repo>:<artifact>" for another LatinCy repo's output.
+# role: publishes | trains | informs | evaluates | tests | cites | reads.
+# license: SPDX-style id; "internal" = not distributed; "unknown" = nothing declared.
+# Rights statements live in the LatinCy resource catalog; credits are generated into README.md.
+schema = 1
+
+# The FastAPI app. The model, lexicon, vocab and exercise packages are declared dependencies
+# (parser_app/requirements.txt) and credit their own sources.
+# Sample passages in parser_app/main.py (SAMPLE_PASSAGES): rights record to follow (next version).
+[artifacts.app]
+path = "parser_app/"
+license = "MIT"
+published = ["github:latincy/latincy-dashboard"]
+inputs = [
+  { ref = "latincy-lexicon:whitaker-data", role = "cites", via = "parser_app/requirements.txt" },
+]
+
+# DCC Core Vocabulary lemma set, bundled and shown on the DCC Core and Vocab list pages.
+[artifacts.dcc-lemmas]
+path = "parser_app/dcc_helpers.py"
+license = "CC-BY-SA-3.0"
+published = ["github:latincy/latincy-dashboard"]
+inputs = [
+  { ref = "dcc-core-vocab", role = "publishes", via = "parser_app/dcc_helpers.py" },
+]
