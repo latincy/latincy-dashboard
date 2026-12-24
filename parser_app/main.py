@@ -48,9 +48,10 @@ def _pkg_ver(pkg):
 # Tool versions for the /vocab attribution line (read from installed metadata).
 LEXICON_VERSION = _pkg_ver("latincy-lexicon")
 VOCAB_VERSION = _pkg_ver("latincy-vocab")
+LEARN_VERSION = _pkg_ver("latincy-learn")
 
 # Routes that use the lg model (so we show its attribution + metrics there).
-MODEL_ROUTES = {"/", "/senter", "/ner", "/dependency", "/custom-label", "/vocab"}
+MODEL_ROUTES = {"/", "/senter", "/ner", "/dependency", "/custom-label", "/vocab", "/exercises"}
 METRIC_LABELS = [
     ("pos_acc", "POS (UPOS)"),
     ("tag_acc", "Tag (XPOS)"),
@@ -84,6 +85,7 @@ NAV = [
     ("/dependency", "Dependencies"),
     ("/custom-label", "DCC Core"),
     ("/vocab", "Vocab list"),
+    ("/exercises", "Exercises"),
     ("/uv", "U/V spelling"),
 ]
 
@@ -186,7 +188,7 @@ def input_form(action, text, *, samples=True, label="Enter Latin text", button="
     </form>"""
 
 
-def layout(active, intro, body):
+def layout(active, intro, body, *, wide=False, notice=""):
     nav = "".join(
         f'<a href="{p}"{" class=active aria-current=page" if p == active else ""}>{html.escape(lbl)}</a>'
         for p, lbl in NAV
@@ -201,10 +203,19 @@ def layout(active, intro, body):
                 f'glosses <a href="https://github.com/latincy/latincy-lexicon">latincy-lexicon</a> '
                 f'v{LEXICON_VERSION} (Whitaker’s Words)</p>'
             )
+        elif active == "/exercises":
+            # <<PJB: review>>
+            model_line += (
+                '<p class="modelline">Exercises: '
+                f'<a href="https://github.com/latincy/latincy-learn">latincy-learn</a> v{LEARN_VERSION} · '
+                f'glosses and inflection <a href="https://github.com/latincy/latincy-lexicon">latincy-lexicon</a> '
+                f'v{LEXICON_VERSION} (Whitaker’s Words)</p>'
+            )
         metrics = metrics_html()
     else:
         model_line = '<p class="modelline">Rule-based normalization (<code>latincy-preprocess</code>) — no ML model.</p>'
         metrics = ""
+    notice_html = f'<p class="notice" role="note">{notice}</p>' if notice else ""
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -255,6 +266,18 @@ def layout(active, intro, body):
   .vfreq {{ color:#888; font-size:.85em; }}
   .coredot {{ display:inline-block; width:.45rem; height:.45rem; border-radius:50%; background:var(--accent); vertical-align:.12em; margin-left:.4em; }}
   @media (max-width:720px) {{ ul.vocab {{ columns:1; }} }}
+  .latincy-drills-bar {{ margin-top:.4rem; }}
+  main.wide {{ max-width:90rem; }}
+  .notice {{ margin:.5rem 0 1rem; padding:.6rem .9rem; background:#fff4d1; border:1px solid #e0c46c; border-radius:6px; color:#5c4300; font-size:.95rem; }}
+  .notice a {{ color:#5c4300; font-weight:500; }}
+  .split {{ display:grid; grid-template-columns:minmax(18rem,2fr) 3fr; gap:2.2rem; align-items:start; }}
+  .split-left {{ position:sticky; top:1rem; }}
+  .split-left .summary {{ margin-top:1.2rem; }}
+  /* the card's top on the text box's: the field label (.9rem x 1.5 line + .35rem) less the card's .6rem margin */
+  .split-right {{ padding-top:1.1rem; }}
+  .split-right .latincy-drills-bar {{ margin:.4rem 0 0; }}
+  @media (max-width:1000px) {{ .split {{ grid-template-columns:1fr; }} .split-left {{ position:static; }} .split-right {{ padding-top:0; }} }}
+  .latincy-drills-bar select.vfilter {{ font:inherit; font-size:.9rem; padding:.45rem .6rem; border:1px solid #767676; border-radius:8px; background:#fff; }}
   .render {{ overflow:auto; border:1px solid #e2e2e2; border-radius:6px; padding:.6rem 1rem; margin-top:.6rem; }}
   mark.core {{ background:#d6ebfb; padding:0 .05em; border-radius:3px; }}
   .textout {{ font-size:1.1rem; line-height:1.7; border:1px solid #e2e2e2; border-radius:6px; padding:.8rem 1rem; margin-top:.6rem; }}
@@ -287,14 +310,15 @@ def layout(active, intro, body):
     <a href="/" class="brand">LatinCy <span class="suffix">demos</span></a>
     <nav aria-label="Demos">{nav}</nav>
   </aside>
-  <main id="main-content">
+  <main id="main-content"{' class="wide"' if wide else ""}>
     <h1>{page_label}</h1>
+    {notice_html}
     <p class="lede">{intro}</p>
     {model_line}
     {body}
     {metrics}
     <footer>Built on the <a href="https://huggingface.co/latincy">LatinCy</a> <code>{MODEL}</code> model.
-    Written by <a href="https://github.com/diyclassics">P.&nbsp;J.&nbsp;Burns</a> + Claude Opus&nbsp;4.8.</footer>
+    Written by <a href="https://github.com/diyclassics">P.&nbsp;J.&nbsp;Burns</a> + Claude&nbsp;Code.</footer>
   </main>
   <script>
     document.querySelectorAll('.pill').forEach(function (b) {{
@@ -749,3 +773,12 @@ def uv(text: str = Query(None)):
 @app.get("/healthz")
 def healthz():
     return {"ok": _nlp is not None}
+
+
+# --------------------------------------------------------------------------- #
+# mounted sub-sites                                                            #
+# --------------------------------------------------------------------------- #
+# Exercises demo (latincy-learn). Imported last so every helper above is defined.
+from .learn import router as learn_router  # noqa: E402
+
+app.include_router(learn_router)

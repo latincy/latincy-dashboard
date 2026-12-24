@@ -37,3 +37,7 @@ latincy-vocab==0.5.0
 fastapi>=0.110
 uvicorn[standard]>=0.27
 python-multipart>=0.0.9
+
+# Exercises demo (/exercises): exercise bank + drill engine (package data).
+# latincy-learn 0.1.0 needs latincy-lexicon>=0.14 for its [lexicon] types, pinned above.
+latincy-learn==0.1.0
