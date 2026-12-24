@@ -7,4 +7,11 @@ authors:
   - family-names: Burns
     given-names: Patrick J.
 license: MIT
-repository-code: "https://github.com/diyclassics/latincy-dashboard"
+repository-code: "https://github.com/latincy/latincy-dashboard"
+references:
+  - type: data
+    title: "DCC Latin Core Vocabulary"
+    url: "https://dcc.dickinson.edu/latin-core-list1"
+    authors:
+      - name: "Dickinson College Commentaries"
+    license: CC-BY-SA-3.0

@@ -188,6 +188,11 @@ def input_form(action, text, *, samples=True, label="Enter Latin text", button="
     </form>"""
 
 
+# Footer credit for the bundled DCC list (rights record: dcc_helpers.py docstring).
+DCC_CREDIT = ('<br>DCC Core Vocabulary: <a href="https://dcc.dickinson.edu/vocab/core-vocabulary">Dickinson '
+              'College Commentaries</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC&nbsp;BY-SA&nbsp;3.0</a>.')
+
+
 def layout(active, intro, body, *, wide=False, notice=""):
     nav = "".join(
         f'<a href="{p}"{" class=active aria-current=page" if p == active else ""}>{html.escape(lbl)}</a>'
@@ -204,7 +209,6 @@ def layout(active, intro, body, *, wide=False, notice=""):
                 f'v{LEXICON_VERSION} (Whitaker’s Words)</p>'
             )
         elif active == "/exercises":
-            # <<PJB: review>>
             model_line += (
                 '<p class="modelline">Exercises: '
                 f'<a href="https://github.com/latincy/latincy-learn">latincy-learn</a> v{LEARN_VERSION} · '
@@ -318,7 +322,8 @@ def layout(active, intro, body, *, wide=False, notice=""):
     {body}
     {metrics}
     <footer>Built on the <a href="https://huggingface.co/latincy">LatinCy</a> <code>{MODEL}</code> model.
-    Written by <a href="https://github.com/diyclassics">P.&nbsp;J.&nbsp;Burns</a> + Claude&nbsp;Code.</footer>
+    Written by <a href="https://github.com/diyclassics">P.&nbsp;J.&nbsp;Burns</a> + Claude&nbsp;Code.
+    {DCC_CREDIT}</footer>
   </main>
   <script>
     document.querySelectorAll('.pill').forEach(function (b) {{

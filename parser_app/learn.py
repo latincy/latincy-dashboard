@@ -78,7 +78,6 @@ def result(text: str) -> tuple[str, str]:
     n_types = len({e["type"] for e in exercises})
     downloads = (f'<div class="downloads"><span class="dllabel">Download:</span>'
                  f'<a href="{ROUTE}.json?text={quote(text)}" class="clear" download>Bank (JSON)</a></div>')
-    # <<PJB: review>>
     note = ('<p class="uonly">Exercises and drill engine from '
             '<a href="https://github.com/latincy/latincy-learn"><code>latincy-learn</code></a>; '
             'answers are read from the model’s annotations. '
@@ -107,13 +106,11 @@ def result(text: str) -> tuple[str, str]:
     return summary + downloads + note, drills
 
 
-# <<PJB: review>>
+
 INTRO = ('Make interactive exercises from a passage: cloze, parsing, principal parts, '
          'vocabulary matching, sentence tiles and more, shown in random rounds. '
          'Filter by type, or skip a card.')
 
-
-# PJB's wording (2026-12-23).
 NOTICE = ('<code>latincy-learn</code> is a beta release. Please report errors and other feedback to '
           '<a href="mailto:patrick@diyclassics.org">patrick@diyclassics.org</a>.')
 

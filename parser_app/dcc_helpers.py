@@ -1,4 +1,15 @@
-"""DCC Core Latin Vocabulary lemma set (u-form, ~1000 high-frequency lemmas)."""
+"""DCC Core Latin Vocabulary lemma set (u-form, ~1000 high-frequency lemmas).
+
+Source: Dickinson College Commentaries, "Core Vocabulary",
+https://dcc.dickinson.edu/vocab/core-vocabulary
+Rights holder: Dickinson College Commentaries.
+License statement (on that page, checked 2026-12-23): "Creative Commons
+Attribution-ShareAlike 3.0 Unported License"
+(http://creativecommons.org/licenses/by-sa/3.0/).
+This lemma set is derived from that list and is under the same license
+(CC BY-SA 3.0), not the repository's MIT license. Credited in the page footer
+(main.DCC_CREDIT) and on the DCC Core and Vocab list pages.
+"""
 
 from __future__ import annotations
 

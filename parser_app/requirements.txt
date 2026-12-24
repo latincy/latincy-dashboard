@@ -3,8 +3,10 @@
 # notice page (since 7c86bc5), so the model/spaCy/lexicon pins live here.
 # Plain FastAPI + uvicorn, no Streamlit runtime (that's where the SIGSEGV lived).
 
-# LatinCy model, lg only (v3.9.6); one shared instance across all demos.
-la-core-web-lg @ https://huggingface.co/latincy/la_core_web_lg/resolve/main/la_core_web_lg-3.9.6-py3-none-any.whl
+# LatinCy model, lg only; one shared instance across all demos.
+# 3.9.6 -> 3.9.8: same weights; empty lemmas floored at the surface form, sentence
+# boundaries after "):" no longer collapse a parenthetical.
+la-core-web-lg @ https://huggingface.co/latincy/la_core_web_lg/resolve/main/la_core_web_lg-3.9.8-py3-none-any.whl
 
 # Pinned spaCy + native stack (known-good). Unpinned cloud builds drifted to
 # newer wheels and segfaulted; bump these deliberately and together.
